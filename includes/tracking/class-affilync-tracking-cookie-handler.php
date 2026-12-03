@@ -112,6 +112,20 @@ class Affilync_Tracking_Cookie_Handler {
             }
         }
 
+        // `afclid` is the click id Affilync's click tracker appends to the
+        // landing URL (on /c/ and /r/ links alike). It is Affilync's own
+        // parameter, so it is captured even when a saved "track URL params"
+        // list predates it; an explicit click / click_id still wins. Only a
+        // well-formed id is kept (B67, 2026-12-03).
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+        if ( empty( $tracking_data['click_id'] ) && isset( $_GET['afclid'] ) ) {
+            // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+            $afclid = sanitize_text_field( wp_unslash( $_GET['afclid'] ) );
+            if ( preg_match( '/^[0-9A-Za-z-]{8,64}$/', $afclid ) ) {
+                $tracking_data['click_id'] = $afclid;
+            }
+        }
+
         // No tracking params found.
         if ( empty( $tracking_data ) ) {
             return;
